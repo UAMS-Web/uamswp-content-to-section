@@ -1,7 +1,5 @@
 # Filters
 
-Written against v1.1.0.
-
 Four filters change what the plugin scans and how it converts. Add them from a theme or a must-use plugin, so they are in place before a conversion runs.
 
 | Filter | Default | Purpose |

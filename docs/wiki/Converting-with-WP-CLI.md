@@ -1,7 +1,5 @@
 # Converting with WP-CLI
 
-Written against v1.1.0.
-
 Use WP-CLI to survey a site, dry-run a conversion, convert in batches by status, and undo, all from the shell. Every command is listed with its flags in [WP-CLI commands](WP-CLI-commands.md).
 
 1. **See what is there.**

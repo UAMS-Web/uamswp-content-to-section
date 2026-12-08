@@ -1,7 +1,5 @@
 # Converting in the editor
 
-Written against v1.1.0.
-
 Use the editor transform to convert one Content Block while you are already editing its post.
 
 1. **Open the post in the block editor** and select a UAMS Content Block.

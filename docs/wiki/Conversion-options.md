@@ -1,7 +1,5 @@
 # Conversion options
 
-Written against v1.1.0.
-
 Three options change how a conversion is done. On the Tools screen they are under *Conversion options* and are saved with *Save options*; on the command line each is a flag on `convert` and `repair`.
 
 Where the defaults come from depends on the path. On the Tools screen, until options are saved, they come from `uams_c2s_default_args()`, which the [`uams_c2s_default_args`](Filters.md#uams_c2s_default_args) filter can change. On WP-CLI these three always come from the flags: a flag not passed means off, off and `v3`, whatever the filter returns.

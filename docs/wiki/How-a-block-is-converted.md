@@ -1,7 +1,5 @@
 # How a block is converted
 
-Written against v1.1.0.
-
 The two blocks look alike but store their body differently, so a conversion is two jobs: remap three fields, and turn one value of WYSIWYG HTML into a real block tree.
 
 ## The fields

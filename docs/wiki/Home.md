@@ -2,8 +2,6 @@
 
 This wiki covers how to convert legacy UAMS Content Blocks (`acf/uams-content`) into UAMS Section Blocks (`acf/uams-section`) with this plugin: the three ways to run a conversion, how to undo one, how to repair posts that version 1.0.0 damaged, and the reference for every command, option and filter. The [README](https://github.com/UAMS-Web/uamswp-content-to-section#readme) keeps the overview, installation and the test suites.
 
-Written against v1.1.0.
-
 **Getting started**
 
 - [Installation (README)](https://github.com/UAMS-Web/uamswp-content-to-section#installing): where the plugin goes and what it needs to render its output.
