@@ -34,10 +34,14 @@ const UAMS_C2S_SHIPPED_DEFAULTS = [
 it('defines the plugin constants from its own location', function (): void {
     $dir = dirname((string) realpath(UAMS_C2S_MAIN_FILE)).'/';
 
+    // The URL follows the folder the plugin is loaded from, which in a worktree
+    // is not named after the plugin.
+    $url = 'https://example.test/wp-content/plugins/'.basename($dir).'/';
+
     expect(UAMS_C2S_VERSION)->toMatch('/^\d+\.\d+\.\d+$/')
         ->and(realpath(UAMS_C2S_FILE))->toBe(realpath(UAMS_C2S_MAIN_FILE))
         ->and(UAMS_C2S_DIR)->toBe($dir)
-        ->and(UAMS_C2S_URL)->toBe('https://example.test/wp-content/plugins/uamswp-content-to-section/');
+        ->and(UAMS_C2S_URL)->toBe($url);
 });
 
 it('keeps the version constant equal to the plugin header', function (): void {
