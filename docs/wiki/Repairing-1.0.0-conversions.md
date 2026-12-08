@@ -1,7 +1,5 @@
 # Repairing 1.0.0 conversions
 
-Written against v1.1.0.
-
 **Warning:** version 1.0.0 saved converted posts with damaged block markup. Upgrade before you convert anything else, then repair what it converted.
 
 ## What 1.0.0 damaged

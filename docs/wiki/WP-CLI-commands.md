@@ -1,7 +1,5 @@
 # WP-CLI commands
 
-Written against v1.1.0.
-
 The plugin registers one command, `wp uams-c2s`, with four subcommands. Each one needs the plugin active on the site WP-CLI is pointed at.
 
 ## scan

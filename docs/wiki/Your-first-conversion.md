@@ -1,7 +1,5 @@
 # Your first conversion
 
-Written against v1.1.0.
-
 At the end of this page you will have converted one post from Content Blocks to Section Blocks, checked the result on the site, and know how to put it back.
 
 1. **Install and activate the plugin**, as the [README](https://github.com/UAMS-Web/uamswp-content-to-section#installing) describes. A new item appears under *Tools*: **Content → Section**.

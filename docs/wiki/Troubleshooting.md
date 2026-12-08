@@ -1,7 +1,5 @@
 # Troubleshooting
 
-Written against v1.1.0.
-
 - [Block text shows `u003c` or `u0022`](#block-text-shows-u003c-or-u0022)
 - [Skipped a Content block with GeoTargetingWP rules](#skipped-a-content-block-with-geotargetingwp-rules)
 - [A converted block had no custom anchor](#a-converted-block-had-no-custom-anchor)

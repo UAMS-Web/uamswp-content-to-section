@@ -1,7 +1,5 @@
 # Converting from the Tools screen
 
-Written against v1.1.0.
-
 Use the Tools screen to convert a site's posts in batches while checking the riskier ones by hand. It is at **Tools → Content → Section** and needs the `manage_options` capability.
 
 ## What the screen shows

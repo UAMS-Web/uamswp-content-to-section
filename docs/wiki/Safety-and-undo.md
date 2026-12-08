@@ -1,7 +1,5 @@
 # Safety and undo
 
-Written against v1.1.0.
-
 What the plugin keeps so a conversion can be undone, who may run one, and what uninstalling leaves behind.
 
 | Safeguard | What it does |
