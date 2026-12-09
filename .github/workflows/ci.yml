@@ -6,7 +6,9 @@ name: CI
 # job, so this plugin carries no copy that drifts. The call runs on Linux only, switches on the two
 # jobs only a plugin runs (`floor-lint`, `download-archive`), runs mutation testing over the first-party
 # PHP (`mutate-paths`; the `mutate` Composer script) and runs the unit suite as `composer test:unit`.
-# `phpcs` stays off: this plugin has no PHPCS configuration. The chain's own header lists every
+# `phpcs` stays off: this plugin has no PHPCS configuration. The `changed-tests` job runs at its
+# defaults (on, over `tests/Unit`), because the Unit suite loads no WordPress and needs no database.
+# The chain's own header lists every
 # input and its default. The Integration suite is not in the chain and holds no tests yet; a job
 # for it lands beside the call, and in the `needs:` of `CI`, with its first test.
 #
@@ -53,7 +55,7 @@ jobs:
   # The shared chain. Its checks report as `checks / <job name> (<operating system>)`.
   checks:
     if: github.event_name != 'schedule' || vars.RUN_REMOTE_CI != 'false'
-    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.20.0
+    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.28.1
     with:
       linux-only: true
       mutate-paths: includes uamswp-content-to-section.php uninstall.php
