@@ -65,8 +65,9 @@ class UAMS_C2S_Admin
      * Offer Revert on the post list screens for a post that holds a backup.
      *
      * A post that converted completely leaves the Tools screen's list, so this
-     * row action is where wp-admin offers its revert (#125). The link carries a
-     * nonce, and handle_revert() checks it with both capabilities again.
+     * row action is where wp-admin offers its revert. A trashed post is not
+     * offered one. The link carries a nonce, and handle_revert() checks it with
+     * both capabilities again.
      *
      * @param  array<string,string>  $actions  Row actions WordPress built.
      * @param  WP_Post  $post  The row's post.
@@ -74,7 +75,8 @@ class UAMS_C2S_Admin
      */
     public function row_actions($actions, $post): array
     {
-        if (! current_user_can(self::CAPABILITY)
+        if ($post->post_status === 'trash'
+            || ! current_user_can(self::CAPABILITY)
             || ! current_user_can('edit_post', $post->ID)
             || ! metadata_exists('post', $post->ID, UAMS_C2S_Converter::BACKUP_META)) {
             return $actions;

@@ -243,7 +243,7 @@ function uams_c2s_admin_world(): object
             'post_status' => $world->posts[$id]['status'] ?? 'publish',
         ]);
     });
-    when('metadata_exists')->alias(static fn ($type, $id, $key): bool => $world->backups[$id] ?? false);
+    when('metadata_exists')->alias(static fn ($type, $id, $key): bool => $type === 'post' && $key === UAMS_C2S_Converter::BACKUP_META && ($world->backups[$id] ?? false));
     when('get_post_type_object')->alias(static fn ($type) => isset($world->viewable[$type]) ? (object) ['name' => $type] : false);
     when('is_post_type_viewable')->alias(static fn ($type): bool => $world->viewable[$type->name] ?? false);
     when('get_permalink')->alias(static fn ($post) => $world->permalinks[$post->ID] ?? 'https://example.test/?p='.$post->ID);
@@ -1130,9 +1130,9 @@ it('reverts one post', function (): void {
 function uams_c2s_admin_row_actions(object $world): array
 {
     when('wp_nonce_url')->alias(static fn ($url, $action): string => $url.'&_wpnonce=['.$action.']');
-    $world->posts[7] = ['title' => 'Clinic <hours>'];
+    $world->posts[7] = ['title' => 'Clinic <hours>'] + ($world->posts[7] ?? []);
 
-    return (new UAMS_C2S_Admin)->row_actions(['edit' => '<a>Edit</a>'], new WP_Post(['ID' => 7]));
+    return (new UAMS_C2S_Admin)->row_actions(['edit' => '<a>Edit</a>'], new WP_Post(['ID' => 7, 'post_status' => $world->posts[7]['status'] ?? 'publish']));
 }
 
 it('hooks the row action into both post list filters, taking the post as well as the actions', function (): void {
@@ -1158,9 +1158,13 @@ it('offers Revert in the row of a post that holds a backup, with a nonce for tha
         );
 });
 
-it('offers no Revert for a post with no backup, or to a user who lacks either capability', function (string $case): void {
+it('offers no Revert for a post with no backup, a trashed post, or to a user who lacks either capability', function (string $case): void {
     $world = uams_c2s_admin_world();
     $world->backups = [7 => $case !== 'no backup'];
+
+    if ($case === 'trashed') {
+        $world->posts[7] = ['status' => 'trash'];
+    }
 
     if ($case === 'no manage_options') {
         $world->caps['manage_options'] = false;
@@ -1171,7 +1175,7 @@ it('offers no Revert for a post with no backup, or to a user who lacks either ca
     }
 
     expect(uams_c2s_admin_row_actions($world))->toBe(['edit' => '<a>Edit</a>']);
-})->with(['no backup', 'no manage_options', 'cannot edit the post']);
+})->with(['no backup', 'trashed', 'no manage_options', 'cannot edit the post']);
 
 it('reverts the post a row action names, after the nonce and both capabilities', function (): void {
     $world = uams_c2s_admin_world();
