@@ -7,7 +7,7 @@
 - [PHP is missing the DOM extension](#php-is-missing-the-dom-extension)
 - [A Content block did not store its fields under "data"](#a-content-block-did-not-store-its-fields-under-data)
 - [The stored backup was written by a plugin version that unslashed it](#the-stored-backup-was-written-by-a-plugin-version-that-unslashed-it)
-- [A converted post has no Revert button](#a-converted-post-has-no-revert-button)
+- [A converted post has no Revert conversion link](#a-converted-post-has-no-revert-conversion-link)
 - [You do not have permission to run this conversion](#you-do-not-have-permission-to-run-this-conversion)
 
 ## Block text shows `u003c` or `u0022`
@@ -66,13 +66,13 @@ A revert or repair fails with *The stored backup was written by a plugin version
 
 **Fix:** restore the post from a database backup.
 
-## A converted post has no Revert button
+## A converted post has no Revert conversion link
 
-A post converted from the Tools screen is no longer listed, so there is no *Revert* button for it.
+The post's row on the post list screen shows no *Revert conversion* link.
 
-**Cause:** the list shows only posts that still hold a Content Block; a post that converted completely leaves it.
+**Cause:** the link appears only on a post that holds the plugin's pre-conversion backup, and only to a user who can manage options and edit that post. A post converted with the editor transform has no backup, and a post already reverted has had its backup removed.
 
-**Fix:** run `wp uams-c2s revert <id>`, or restore the revision saved before the conversion from the post's *Revisions* screen. See [Safety and undo](Safety-and-undo.md).
+**Fix:** sign in as a user with both capabilities. For a post with no backup, restore the revision saved before the conversion from the post's *Revisions* screen. See [Safety and undo](Safety-and-undo.md).
 
 ## You do not have permission to run this conversion
 
