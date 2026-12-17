@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 use Brain\Monkey\Functions;
 
+use function Brain\Monkey\Filters\expectAdded;
 use function Brain\Monkey\Functions\stubTranslationFunctions;
 use function Brain\Monkey\Functions\when;
 use function Patchwork\redefine;
@@ -242,7 +243,7 @@ function uams_c2s_admin_world(): object
             'post_status' => $world->posts[$id]['status'] ?? 'publish',
         ]);
     });
-    when('metadata_exists')->alias(static fn ($type, $id, $key): bool => $world->backups[$id] ?? false);
+    when('metadata_exists')->alias(static fn ($type, $id, $key): bool => $type === 'post' && $key === UAMS_C2S_Converter::BACKUP_META && ($world->backups[$id] ?? false));
     when('get_post_type_object')->alias(static fn ($type) => isset($world->viewable[$type]) ? (object) ['name' => $type] : false);
     when('is_post_type_viewable')->alias(static fn ($type): bool => $world->viewable[$type->name] ?? false);
     when('get_permalink')->alias(static fn ($post) => $world->permalinks[$post->ID] ?? 'https://example.test/?p='.$post->ID);
@@ -382,7 +383,9 @@ it('registers its screen, stylesheet and admin-post handlers', function (): void
         ->and(has_action('admin_post_uams_c2s_revert', [$admin, 'handle_revert']))->toBe(10)
         ->and(has_action('admin_post_uams_c2s_repair', [$admin, 'handle_repair']))->toBe(10)
         ->and(has_action('admin_post_uams_c2s_repair_batch', [$admin, 'handle_repair_batch']))->toBe(10)
-        ->and(has_action('admin_post_uams_c2s_batch', [$admin, 'handle_batch']))->toBe(10);
+        ->and(has_action('admin_post_uams_c2s_batch', [$admin, 'handle_batch']))->toBe(10)
+        ->and(has_filter('post_row_actions', [$admin, 'row_actions']))->toBe(10)
+        ->and(has_filter('page_row_actions', [$admin, 'row_actions']))->toBe(10);
 });
 
 it('adds the screen under Tools for administrators', function (): void {
@@ -1117,6 +1120,111 @@ it('reverts one post', function (): void {
     expect($ok)->toBe(uams_c2s_admin_redirect('reverted'))
         ->and($failed)->toBe(uams_c2s_admin_redirect('error'))
         ->and($world->calls[0][0])->toBe('revert_post');
+});
+
+/* ---------------------------------------------------------------------
+ * Revert on the post list screens
+ * ------------------------------------------------------------------ */
+
+/** The row actions for post 7, with WordPress's own Edit action already in place. */
+function uams_c2s_admin_row_actions(object $world): array
+{
+    when('wp_nonce_url')->alias(static fn ($url, $action): string => $url.'&_wpnonce=['.$action.']');
+    $world->posts[7] = ['title' => 'Clinic <hours>'] + ($world->posts[7] ?? []);
+
+    return (new UAMS_C2S_Admin)->row_actions(['edit' => '<a>Edit</a>'], new WP_Post(['ID' => 7, 'post_status' => $world->posts[7]['status'] ?? 'publish']));
+}
+
+it('hooks the row action into both post list filters, taking the post as well as the actions', function (): void {
+    $admin = new UAMS_C2S_Admin;
+
+    expectAdded('post_row_actions')->once()->with([$admin, 'row_actions'], 10, 2);
+    expectAdded('page_row_actions')->once()->with([$admin, 'row_actions'], 10, 2);
+
+    $admin->hooks();
+});
+
+it('offers Revert in the row of a post that holds a backup, with a nonce for that post', function (): void {
+    $world = uams_c2s_admin_world();
+    $world->backups = [7 => true];
+
+    $actions = uams_c2s_admin_row_actions($world);
+
+    expect(array_keys($actions))->toBe(['edit', 'uams_c2s_revert'])
+        ->and($actions['edit'])->toBe('<a>Edit</a>')
+        ->and($actions['uams_c2s_revert'])->toBe(
+            '<a href="https://example.test/wp-admin/admin-post.php?action=uams_c2s_revert&post_id=7&_wpnonce=[uams_c2s_revert_7]"'
+            .' aria-label="Revert &quot;Clinic &lt;hours&gt;&quot; to its pre-conversion content">Revert conversion</a>'
+        );
+});
+
+it('offers no Revert for a post with no backup, a trashed post, or to a user who lacks either capability', function (string $case): void {
+    $world = uams_c2s_admin_world();
+    $world->backups = [7 => $case !== 'no backup'];
+
+    if ($case === 'trashed') {
+        $world->posts[7] = ['status' => 'trash'];
+    }
+
+    if ($case === 'no manage_options') {
+        $world->caps['manage_options'] = false;
+    }
+
+    if ($case === 'cannot edit the post') {
+        $world->edit = [7 => false];
+    }
+
+    expect(uams_c2s_admin_row_actions($world))->toBe(['edit' => '<a>Edit</a>']);
+})->with(['no backup', 'trashed', 'no manage_options', 'cannot edit the post']);
+
+it('reverts the post a row action names, after the nonce and both capabilities', function (): void {
+    $world = uams_c2s_admin_world();
+    $_GET['post_id'] = '7';
+
+    $result = uams_c2s_admin_halt(static fn () => (new UAMS_C2S_Admin)->handle_revert());
+
+    expect($result)->toBe(uams_c2s_admin_redirect('reverted'))
+        ->and($world->nonces)->toBe(['uams_c2s_revert_7'])
+        ->and($world->calls)->toHaveCount(1)
+        ->and($world->calls[0][0])->toBe('revert_post')
+        ->and($world->calls[0][1])->toBe(7);
+});
+
+it('refuses a row-action revert to a user who lacks either capability', function (string $cap, string $message): void {
+    $world = uams_c2s_admin_world();
+    $_GET['post_id'] = '7';
+
+    if ($cap === 'manage_options') {
+        $world->caps['manage_options'] = false;
+    } else {
+        $world->edit = [7 => false];
+    }
+
+    expect(uams_c2s_admin_halt(static fn () => (new UAMS_C2S_Admin)->handle_revert()))->toBe($message)
+        ->and($world->calls)->toBe([]);
+})->with([
+    ['manage_options', 'die: You do not have permission to run this conversion.'],
+    ['edit_post', 'die: You cannot edit that post.'],
+]);
+
+it('takes the posted id over one in the query string', function (): void {
+    $world = uams_c2s_admin_world();
+    $_POST['post_id'] = '7';
+    $_GET['post_id'] = '9';
+
+    uams_c2s_admin_halt(static fn () => (new UAMS_C2S_Admin)->handle_revert());
+
+    expect($world->nonces)->toBe(['uams_c2s_revert_7'])
+        ->and($world->calls[0][1])->toBe(7);
+});
+
+it('reads an id that is not a string as no post', function (): void {
+    $world = uams_c2s_admin_world();
+    $_GET['post_id'] = ['7'];
+
+    expect(uams_c2s_admin_halt(static fn () => (new UAMS_C2S_Admin)->handle_revert()))->toBe('die: You cannot edit that post.')
+        ->and($world->nonces)->toBe(['uams_c2s_revert_0'])
+        ->and($world->calls)->toBe([]);
 });
 
 it('repairs one post, forcing it, and words each outcome', function (): void {

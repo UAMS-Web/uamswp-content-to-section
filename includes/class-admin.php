@@ -57,6 +57,51 @@ class UAMS_C2S_Admin
         add_action('admin_post_uams_c2s_repair', [$this, 'handle_repair']);
         add_action('admin_post_uams_c2s_repair_batch', [$this, 'handle_repair_batch']);
         add_action('admin_post_uams_c2s_batch', [$this, 'handle_batch']);
+        add_filter('post_row_actions', [$this, 'row_actions'], 10, 2);
+        add_filter('page_row_actions', [$this, 'row_actions'], 10, 2);
+    }
+
+    /**
+     * Offer Revert on the post list screens for a post that holds a backup.
+     *
+     * A post that converted completely leaves the Tools screen's list, so this
+     * row action is where wp-admin offers its revert. A trashed post is not
+     * offered one. The link carries a nonce, and handle_revert() checks it with
+     * both capabilities again.
+     *
+     * @param  array<string,string>  $actions  Row actions WordPress built.
+     * @param  WP_Post  $post  The row's post.
+     * @return array<string,string>
+     */
+    public function row_actions($actions, $post): array
+    {
+        if ($post->post_status === 'trash'
+            || ! current_user_can(self::CAPABILITY)
+            || ! current_user_can('edit_post', $post->ID)
+            || ! metadata_exists('post', $post->ID, UAMS_C2S_Converter::BACKUP_META)) {
+            return $actions;
+        }
+
+        $url = wp_nonce_url(
+            add_query_arg(
+                [
+                    'action' => 'uams_c2s_revert',
+                    'post_id' => $post->ID,
+                ],
+                admin_url('admin-post.php')
+            ),
+            'uams_c2s_revert_'.$post->ID
+        );
+
+        $actions['uams_c2s_revert'] = sprintf(
+            '<a href="%1$s" aria-label="%2$s">%3$s</a>',
+            esc_url($url),
+            /* translators: %s: post title. */
+            esc_attr(sprintf(__('Revert "%s" to its pre-conversion content', 'uams-c2s'), get_the_title($post->ID))),
+            esc_html__('Revert conversion', 'uams-c2s')
+        );
+
+        return $actions;
     }
 
     /**
@@ -910,7 +955,9 @@ class UAMS_C2S_Admin
      */
     public function handle_revert(): void
     {
-        $post_id = isset($_POST['post_id']) && is_string($_POST['post_id']) ? absint($_POST['post_id']) : 0;
+        // The Tools screen posts the id; the row action on the post list screens sends it in the link.
+        $raw = $_POST['post_id'] ?? $_GET['post_id'] ?? '';
+        $post_id = is_string($raw) ? absint($raw) : 0;
 
         $this->authorize('uams_c2s_revert_'.$post_id);
         $this->authorize_post($post_id);
