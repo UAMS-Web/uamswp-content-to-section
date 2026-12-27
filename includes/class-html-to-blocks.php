@@ -351,8 +351,8 @@ class UAMS_C2S_HTML_To_Blocks
 
         // A text node never matches a tag below, so the element check only narrows the
         // type for the analyzer (getAttribute() is a DOMElement method).
-        // @pest-mutate-ignore: InstanceOfToTrue
-        if (count($only) === 1 && $only[0] instanceof DOMElement) {
+        // owner: @joshdaugherty, review: 2027-01-26
+        if (count($only) === 1 && $only[0] instanceof DOMElement) { // @pest-mutate-ignore: InstanceOfToTrue
             $child_tag = $only[0]->nodeName;
 
             if ($child_tag === 'img') {
@@ -366,8 +366,10 @@ class UAMS_C2S_HTML_To_Blocks
             if ($child_tag === 'a') {
                 $grandchildren = $this->significant_children($only[0]);
 
+                // Same as above: only an element can be named 'img'.
                 if (count($grandchildren) === 1
-                    && $grandchildren[0] instanceof DOMElement
+                    // owner: @joshdaugherty, review: 2027-01-26
+                    && $grandchildren[0] instanceof DOMElement // @pest-mutate-ignore: InstanceOfToTrue
                     && $grandchildren[0]->nodeName === 'img'
                 ) {
                     return [$this->image_block($grandchildren[0], $only[0]->getAttribute('href'))];

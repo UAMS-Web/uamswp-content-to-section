@@ -25,21 +25,6 @@ class UAMS_C2S_Field_Map
     const TARGET_GROUP = 'group_uams_section';
 
     /**
-     * Fallback keys for the Section block.
-     *
-     * @var array<string,string>
-     */
-    // A property default is evaluated as the class loads, before coverage records,
-    // so the driver reports these lines uncovered. FieldMapTest pins each entry
-    // through target_keys(); each deleted by hand turned that test red.
-    // @pest-mutate-ignore: RemoveArrayItem
-    protected static $fallback_target = [
-        'section_heading' => 'field_section_heading_b',
-        'section_hide_heading' => 'field_section_hide_heading_b',
-        'section_background_color' => 'field_section_background_color_b',
-    ];
-
-    /**
      * Runtime cache.
      *
      * @var array<string,array<string,string>>
@@ -75,7 +60,21 @@ class UAMS_C2S_Field_Map
      */
     public static function target_keys(): array
     {
-        return self::keys(self::TARGET_GROUP, self::$fallback_target);
+        return self::keys(self::TARGET_GROUP, self::fallback_target());
+    }
+
+    /**
+     * Fallback keys for the Section block.
+     *
+     * @return array<string,string>
+     */
+    protected static function fallback_target(): array
+    {
+        return [
+            'section_heading' => 'field_section_heading_b',
+            'section_hide_heading' => 'field_section_hide_heading_b',
+            'section_background_color' => 'field_section_background_color_b',
+        ];
     }
 
     /**
