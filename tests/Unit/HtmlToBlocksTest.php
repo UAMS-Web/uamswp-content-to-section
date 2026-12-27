@@ -1913,6 +1913,7 @@ it('takes no processing instruction for the element it is named after', function
     // Built by hand: whether `<?img ...>` parses as an instruction or a comment depends on the libxml version
     $document = new DOMDocument;
     $document->loadXML($markup);
+
     $node = $document->documentElement;
     assert($node instanceof DOMElement);
     ($node->firstElementChild ?? $node)->appendChild($document->createProcessingInstruction($name, 'x'));
