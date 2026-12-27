@@ -429,6 +429,10 @@ class UAMS_C2S_HTML_To_Blocks
         }
 
         $max_heading = $this->args['max_heading'];
+
+        // No heading tag gives a level below 1, so any fallback below 1 reads the same as 0.
+        // owner: @joshdaugherty, review: 2027-01-27
+        // @pest-mutate-ignore: DecrementInteger
         $section_level = is_scalar($max_heading) ? (int) $max_heading : 0;
 
         if (! empty($this->args['demote_headings']) && $level <= $section_level) {

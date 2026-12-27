@@ -1842,6 +1842,14 @@ it('reads a section level that is an array as no section level', function (): vo
         ->and($result['blocks'][0])->toContain('<h2 class=\"wp-block-heading\">T</h2>');
 });
 
+it('leaves the highest heading alone when the section level is an array', function (): void {
+    $noted = uams_c2s_h2b('<h1>T</h1>', ['max_heading' => [2]]);
+    $demoted = uams_c2s_h2b('<h1>T</h1>', ['max_heading' => [2], 'demote_headings' => true]);
+
+    expect($noted['notices'])->toBe([])
+        ->and($demoted['blocks'][0])->toContain('<h1 class=\"wp-block-heading\">T</h1>');
+});
+
 it('keeps an author class that sits among the alignment classes', function (): void {
     $result = uams_c2s_h2b('<p class="a text-center b">x</p>');
 
