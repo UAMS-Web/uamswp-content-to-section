@@ -90,7 +90,12 @@ function uams_c2s_bootstrap(): void
 }
 
 // Load-time registration, asserted by MainFileTest from what the bootstrap recorded.
-add_action('plugins_loaded', 'uams_c2s_bootstrap'); // @pest-mutate-ignore: RemoveFunctionCall
+// The marker follows the opening parenthesis: after the statement, it would also cover the next function's body.
+// owner: @joshdaugherty, review: 2027-01-26
+add_action( // @pest-mutate-ignore: RemoveFunctionCall
+    'plugins_loaded',
+    'uams_c2s_bootstrap'
+);
 
 /**
  * Register the in-editor "Transform to UAMS Section" option.
