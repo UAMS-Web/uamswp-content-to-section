@@ -349,8 +349,9 @@ class UAMS_C2S_HTML_To_Blocks
             }
         }
 
-        // A text node never matches a tag below, so the element check only narrows the
-        // type for the analyzer (getAttribute() is a DOMElement method).
+        // A text node never matches a tag below, and a paragraph holding only a processing
+        // instruction returned as blank above, so the element check only narrows the type
+        // for the analyzer (getAttribute() is a DOMElement method).
         // owner: @joshdaugherty, review: 2027-01-26
         if (count($only) === 1 && $only[0] instanceof DOMElement) { // @pest-mutate-ignore: InstanceOfToTrue
             $child_tag = $only[0]->nodeName;
@@ -366,10 +367,9 @@ class UAMS_C2S_HTML_To_Blocks
             if ($child_tag === 'a') {
                 $grandchildren = $this->significant_children($only[0]);
 
-                // Same as above: only an element can be named 'img'.
+                // A processing instruction (`<?img ...>`) can be named 'img' too, and is no image.
                 if (count($grandchildren) === 1
-                    // owner: @joshdaugherty, review: 2027-01-26
-                    && $grandchildren[0] instanceof DOMElement // @pest-mutate-ignore: InstanceOfToTrue
+                    && $grandchildren[0] instanceof DOMElement
                     && $grandchildren[0]->nodeName === 'img'
                 ) {
                     return [$this->image_block($grandchildren[0], $only[0]->getAttribute('href'))];
@@ -497,9 +497,7 @@ class UAMS_C2S_HTML_To_Blocks
         $items = [];
 
         foreach ($node->childNodes as $child) {
-            // A text or comment node's name is '#text' or '#comment', never 'li', so the
-            // element check only narrows the type for the analyzer.
-            // @pest-mutate-ignore: InstanceOfToTrue
+            // A processing instruction (`<?li ...>`) can be named 'li' too, and is no item.
             if ($child instanceof DOMElement && $child->nodeName === 'li') {
                 $items[] = $this->list_item($child);
             }
@@ -540,8 +538,7 @@ class UAMS_C2S_HTML_To_Blocks
         $content = '';
 
         foreach ($node->childNodes as $child) {
-            // Same as in list_block(): only an element can be named 'ul' or 'ol'.
-            // @pest-mutate-ignore: InstanceOfToTrue
+            // Same as in list_block(): a processing instruction can be named 'ul' or 'ol'.
             if ($child instanceof DOMElement
                 && in_array($child->nodeName, ['ul', 'ol'], true)
             ) {

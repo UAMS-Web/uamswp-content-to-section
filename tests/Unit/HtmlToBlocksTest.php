@@ -1906,3 +1906,24 @@ it('links a figure image only through a wrapping link', function (): void {
 
     expect($result['blocks'][0])->toStartWith('core/image {"sizeSlug":"full","linkDestination":"none"}');
 });
+
+it('takes no processing instruction for the element it is named after', function (string $method, string $markup, string $name, string $block): void {
+    uams_c2s_h2b_world();
+
+    // Built by hand: whether `<?img ...>` parses as an instruction or a comment depends on the libxml version
+    $document = new DOMDocument;
+    $document->loadXML($markup);
+    $node = $document->documentElement;
+    assert($node instanceof DOMElement);
+    ($node->firstElementChild ?? $node)->appendChild($document->createProcessingInstruction($name, 'x'));
+
+    $result = (new ReflectionMethod(UAMS_C2S_HTML_To_Blocks::class, $method))->invoke(new UAMS_C2S_HTML_To_Blocks, $node);
+
+    expect(json_encode($result))->toContain('"blockName":"'.$block.'"')
+        ->toContain('<?'.$name.' x>')
+        ->toContain('"innerBlocks":[]');
+})->with([
+    'an image in a linked paragraph' => ['paragraph', '<p><a href="/x"></a></p>', 'img', 'core\\/paragraph'],
+    'an item in a list' => ['list_block', '<ul></ul>', 'li', 'core\\/list'],
+    'a list in an item' => ['list_item', '<li></li>', 'ul', 'core\\/list-item'],
+]);
