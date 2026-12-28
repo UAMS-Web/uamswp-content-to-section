@@ -15,6 +15,6 @@ What the plugin keeps so a conversion can be undone, who may run one, and what u
 
 A revert prefers the revision saved before the conversion and falls back to the backup meta. It refuses to restore markup that shows the 1.0.0 damage signature, and the backup is refused outright when an affected version wrote it (see [Repairing 1.0.0 conversions](Repairing-1.0.0-conversions.md)).
 
-Revert a post with `wp uams-c2s revert <id>` (see [WP-CLI commands](WP-CLI-commands.md#revert)), or with the *Revert* button on a Tools screen row that is still listed. A post that converted completely leaves the Tools screen list, so it has no button there; the command, or the post's *Revisions* screen, restores it.
+Revert a post with the *Revert conversion* link in its row on the post list screen, with `wp uams-c2s revert <id>` (see [WP-CLI commands](WP-CLI-commands.md#revert)), or with the *Revert* button on a Tools screen row that is still listed. The link appears only on a post that holds a backup, and only to a user who can manage options and edit the post.
 
 A conversion made with the editor transform writes no backup or record; undo it in the editor, or restore the previous revision.
