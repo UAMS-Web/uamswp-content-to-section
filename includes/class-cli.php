@@ -20,8 +20,12 @@ use function WP_CLI\Utils\make_progress_bar;
 // @pest-mutate-ignore: BooleanOrToBooleanAnd
 defined('ABSPATH') || exit;
 
-// @pest-mutate-ignore: BooleanOrToBooleanAnd, RemoveNot
-if (! defined('WP_CLI') || ! WP_CLI) { // @pest-mutate-ignore: IfNegated
+// Each operand sits on its own line, so its marker covers that `!` alone.
+// owner: @joshdaugherty, review: 2027-01-26
+if (! defined('WP_CLI') // @pest-mutate-ignore: BooleanOrToBooleanAnd, IfNegated, RemoveNot
+    // owner: @joshdaugherty, review: 2027-01-26
+    || ! WP_CLI // @pest-mutate-ignore: RemoveNot
+) {
     return;
 }
 

@@ -1842,6 +1842,14 @@ it('reads a section level that is an array as no section level', function (): vo
         ->and($result['blocks'][0])->toContain('<h2 class=\"wp-block-heading\">T</h2>');
 });
 
+it('leaves the highest heading alone when the section level is an array', function (): void {
+    $noted = uams_c2s_h2b('<h1>T</h1>', ['max_heading' => [2]]);
+    $demoted = uams_c2s_h2b('<h1>T</h1>', ['max_heading' => [2], 'demote_headings' => true]);
+
+    expect($noted['notices'])->toBe([])
+        ->and($demoted['blocks'][0])->toContain('<h1 class=\"wp-block-heading\">T</h1>');
+});
+
 it('keeps an author class that sits among the alignment classes', function (): void {
     $result = uams_c2s_h2b('<p class="a text-center b">x</p>');
 
@@ -1906,3 +1914,25 @@ it('links a figure image only through a wrapping link', function (): void {
 
     expect($result['blocks'][0])->toStartWith('core/image {"sizeSlug":"full","linkDestination":"none"}');
 });
+
+it('takes no processing instruction for the element it is named after', function (string $method, string $markup, string $name, string $block): void {
+    uams_c2s_h2b_world();
+
+    // Built by hand: whether `<?img ...>` parses as an instruction or a comment depends on the libxml version
+    $document = new DOMDocument;
+    $document->loadXML($markup);
+
+    $node = $document->documentElement;
+    assert($node instanceof DOMElement);
+    ($node->firstElementChild ?? $node)->appendChild($document->createProcessingInstruction($name, 'x'));
+
+    $result = (new ReflectionMethod(UAMS_C2S_HTML_To_Blocks::class, $method))->invoke(new UAMS_C2S_HTML_To_Blocks, $node);
+
+    expect(json_encode($result))->toContain('"blockName":"'.$block.'"')
+        ->toContain('<?'.$name.' x>')
+        ->toContain('"innerBlocks":[]');
+})->with([
+    'an image in a linked paragraph' => ['paragraph', '<p><a href="/x"></a></p>', 'img', 'core\\/paragraph'],
+    'an item in a list' => ['list_block', '<ul></ul>', 'li', 'core\\/list'],
+    'a list in an item' => ['list_item', '<li></li>', 'ul', 'core\\/list-item'],
+]);

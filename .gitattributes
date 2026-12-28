@@ -9,3 +9,5 @@
 /uamswp-content-to-section.php -export-ignore
 /uninstall.php -export-ignore
 /LICENSE -export-ignore
+
+docs/DECISIONS.md merge=union
