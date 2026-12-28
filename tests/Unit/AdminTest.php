@@ -1297,6 +1297,21 @@ it('parks posts it could not repair and carries them to the next batch', functio
         ->and($world->deletedTransients)->toBe([]);
 });
 
+it('keeps only the numeric parked ids, as integers', function (): void {
+    $world = uams_c2s_admin_world();
+    $world->damaged = [1, 2];
+    $world->results = [
+        1 => ['repaired' => true],
+        2 => new WP_Error('x', 'no'),
+    ];
+    // Stored data: it can hold a numeric string, other values and gappy keys.
+    $world->transients = ['uams_c2s_repair_skipped' => [5 => '9', 7 => 'junk', 8 => null]];
+
+    uams_c2s_admin_halt(static fn () => (new UAMS_C2S_Admin)->handle_repair_batch());
+
+    expect($world->setTransients)->toBe([['uams_c2s_repair_skipped', [9, 2], HOUR_IN_SECONDS]]);
+});
+
 it('finishes a batch repair when the queue is empty, clearing the parked list', function (): void {
     $world = uams_c2s_admin_world();
     $world->damaged = [1];

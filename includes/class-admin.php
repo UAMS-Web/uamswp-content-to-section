@@ -956,7 +956,7 @@ class UAMS_C2S_Admin
     public function handle_revert(): void
     {
         // The Tools screen posts the id; the row action on the post list screens sends it in the link.
-        $raw = $_POST['post_id'] ?? $_GET['post_id'] ?? '';
+        $raw = $_POST['post_id'] ?? $_GET['post_id'] ?? null;
         $post_id = is_string($raw) ? absint($raw) : 0;
 
         $this->authorize('uams_c2s_revert_'.$post_id);
@@ -1018,7 +1018,7 @@ class UAMS_C2S_Admin
         // Posts leave the queue as they are repaired, so always take the head of
         // the list; failures are parked to avoid an endless loop.
         $skipped = get_transient('uams_c2s_repair_skipped');
-        $skipped = is_array($skipped) ? array_map(intval(...), array_values(array_filter($skipped, is_numeric(...)))) : [];
+        $skipped = is_array($skipped) ? array_map(intval(...), array_filter($skipped, is_numeric(...))) : [];
 
         foreach (array_slice($this->repair_queue($skipped), 0, self::BATCH_SIZE) as $id) {
             if (! current_user_can('edit_post', $id)) {
